@@ -8,5 +8,7 @@ out/
 .test-mc/
 .test-mods/
 .test-move-*/
+.shorts/
+shorts/*.mp4
 .DS_Store
 Thumbs.db

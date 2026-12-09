@@ -1,0 +1,428 @@
+<!doctype html>
+<html lang="ru">
+<head>
+<meta charset="utf-8" />
+<title>Nova Launcher — Shorts</title>
+<style>
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  html, body { width: 1080px; height: 1920px; overflow: hidden; background: #06080b; }
+  body {
+    font-family: "Segoe UI", "Arial", sans-serif;
+    color: #f2f5f9;
+    -webkit-font-smoothing: antialiased;
+  }
+  #stage { position: relative; width: 1080px; height: 1920px; overflow: hidden; }
+
+  /* фон */
+  .bg { position: absolute; inset: 0; background:
+      radial-gradient(900px 700px at 50% 12%, rgba(124,92,255,.20), transparent 62%),
+      radial-gradient(800px 900px at 12% 68%, rgba(61,220,132,.10), transparent 60%),
+      radial-gradient(900px 800px at 92% 88%, rgba(124,92,255,.16), transparent 60%),
+      linear-gradient(180deg, #080b10 0%, #070a0e 55%, #05070a 100%); }
+  .blob { position: absolute; border-radius: 50%; filter: blur(90px); opacity: .55; }
+  .blob.b1 { width: 620px; height: 620px; background: #6d4bff; left: -180px; top: -120px; }
+  .blob.b2 { width: 560px; height: 560px; background: #2bb673; right: -200px; top: 900px; opacity: .30; }
+  .blob.b3 { width: 700px; height: 700px; background: #8b5cf6; left: 260px; top: 1280px; opacity: .28; }
+  .grid { position: absolute; inset: 0; opacity: .16;
+    background-image: linear-gradient(rgba(255,255,255,.06) 1px, transparent 1px),
+                      linear-gradient(90deg, rgba(255,255,255,.06) 1px, transparent 1px);
+    background-size: 90px 90px;
+    mask-image: radial-gradient(720px 900px at 50% 40%, #000 20%, transparent 78%);
+  }
+  .vignette { position: absolute; inset: 0;
+    background: radial-gradient(1200px 1200px at 50% 42%, transparent 55%, rgba(0,0,0,.65) 100%); }
+  .grain { position: absolute; inset: 0; opacity: .045; mix-blend-mode: overlay;
+    background-image: url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' width='160' height='160'><filter id='n'><feTurbulence type='fractalNoise' baseFrequency='.85' numOctaves='2' stitchTiles='stitch'/></filter><rect width='160' height='160' filter='url(%23n)' opacity='.55'/></svg>");
+    background-size: 160px 160px; }
+
+  /* шапка */
+  .brand { position: absolute; left: 0; right: 0; top: 74px; display: flex; align-items: center;
+    justify-content: center; gap: 16px; z-index: 20; }
+  .brand img { width: 58px; height: 58px; border-radius: 14px; box-shadow: 0 8px 30px rgba(124,92,255,.5); }
+  .brand span { font-size: 26px; font-weight: 700; letter-spacing: .38em; color: #cfd6e4; opacity: .85; }
+
+  /* сцены */
+  .scene { position: absolute; inset: 0; z-index: 10; }
+  .headline { position: absolute; left: 80px; right: 80px; top: 240px; text-align: center;
+    font-weight: 800; letter-spacing: -.035em; line-height: 1.02; }
+  .headline .line { display: block; }
+  .headline .big { font-size: 92px; }
+  .headline .mid { font-size: 78px; }
+  .headline .sm { font-size: 66px; }
+  .accent { color: #b49bff; }
+  .green { color: #4ee18f; }
+  .dim { color: #9aa8bd; }
+  .caption { position: absolute; left: 100px; right: 100px; top: 1320px; text-align: center;
+    font-size: 40px; line-height: 1.3; color: #b9c4d6; font-weight: 500; }
+  .caption b { color: #fff; font-weight: 700; }
+  .hook-brand { position: absolute; left: 0; right: 0; top: 1080px; display: flex;
+    align-items: center; justify-content: center; gap: 20px; }
+  .hook-brand img { width: 84px; height: 84px; border-radius: 20px;
+    box-shadow: 0 14px 50px rgba(124,92,255,.55); }
+  .hook-brand span { font-size: 56px; font-weight: 800; letter-spacing: -.03em; }
+
+  /* карточка со скриншотом */
+  .shot-wrap { position: absolute; left: 50%; top: 552px; width: 1040px; height: 650px;
+    transform: translateX(-50%); perspective: 1800px; z-index: 5; }
+  .shot-card { position: absolute; inset: 0; border-radius: 26px; overflow: hidden;
+    border: 1px solid rgba(255,255,255,.10);
+    box-shadow: 0 40px 120px rgba(0,0,0,.65), 0 0 0 1px rgba(0,0,0,.4), 0 30px 90px rgba(110,70,255,.20);
+    background: #0b0f15; }
+  .shot-card img { position: absolute; left: 50%; top: 50%; width: 100%; height: 100%;
+    object-fit: cover; transform-origin: 50% 50%; }
+  .shot-glow { position: absolute; left: 50%; top: 600px; width: 1300px; height: 720px;
+    transform: translateX(-50%); background: radial-gradient(closest-side, rgba(124,92,255,.30), transparent 70%);
+    filter: blur(30px); z-index: 1; }
+
+  /* тап-индикатор */
+  .tap { position: absolute; z-index: 15; width: 46px; height: 46px; margin: -23px 0 0 -23px;
+    border-radius: 50%; background: rgba(255,255,255,.92);
+    box-shadow: 0 0 0 6px rgba(255,255,255,.16), 0 10px 30px rgba(0,0,0,.5); }
+  .tap::before, .tap::after { content: ""; position: absolute; inset: -18px; border-radius: 50%;
+    border: 3px solid rgba(180,155,255,.75); }
+  .tap-ring { position: absolute; inset: -18px; border-radius: 50%; border: 3px solid rgba(180,155,255,.8); }
+
+  /* аутро */
+  .outro { position: absolute; inset: 0; display: flex; flex-direction: column;
+    align-items: center; justify-content: center; gap: 0; z-index: 12; }
+  .outro-icon { width: 300px; height: 300px; border-radius: 68px;
+    box-shadow: 0 50px 140px rgba(124,92,255,.55), 0 0 0 1px rgba(255,255,255,.12); }
+  .outro-name { margin-top: 54px; font-size: 104px; font-weight: 800; letter-spacing: -.04em; }
+  .outro-sub { margin-top: 16px; font-size: 42px; color: #b9c4d6; }
+  .pill { margin-top: 54px; display: flex; align-items: center; gap: 18px;
+    padding: 26px 40px; border-radius: 999px; border: 1px solid rgba(255,255,255,.16);
+    background: rgba(255,255,255,.06); font-size: 38px; font-weight: 600; color: #eaeefb; }
+  .pill .dot { width: 14px; height: 14px; border-radius: 50%; background: #4ee18f; box-shadow: 0 0 18px #4ee18f; }
+  .outro-cta { margin-top: 40px; font-size: 44px; font-weight: 700; color: #b49bff; }
+
+  /* прогресс */
+  .progress { position: absolute; left: 80px; right: 80px; bottom: 120px; height: 8px;
+    display: flex; gap: 8px; z-index: 30; }
+  .progress .seg { flex: 1; height: 8px; border-radius: 4px; background: rgba(255,255,255,.13); overflow: hidden; }
+  .progress .seg i { display: block; height: 100%; width: 0; background: linear-gradient(90deg,#8b5cf6,#b49bff); border-radius: 4px; }
+  .bottom-brand { position: absolute; left: 0; right: 0; bottom: 66px; text-align: center;
+    font-size: 24px; letter-spacing: .42em; color: #7b879a; z-index: 30; }
+</style>
+</head>
+<body>
+<div id="stage">
+  <div class="bg"></div>
+  <div class="blob b1" id="b1"></div>
+  <div class="blob b2" id="b2"></div>
+  <div class="blob b3" id="b3"></div>
+  <div class="grid"></div>
+
+  <div class="brand" id="brand">
+    <img src="../assets/icon.png" alt="" />
+    <span>NOVA LAUNCHER</span>
+  </div>
+
+  <!-- 1. Хук -->
+  <section class="scene" id="s-hook">
+    <div class="headline" style="top:600px">
+      <span class="line big" id="h1a">Ставить моды</span>
+      <span class="line big" id="h1b" style="position:relative;display:inline-block">вручную?<i id="strike" style="position:absolute;left:-2%;right:-2%;top:52%;height:12px;background:#ff6b6b;border-radius:6px;transform-origin:left center;box-shadow:0 0 26px rgba(255,107,107,.7)"></i></span>
+    </div>
+    <div class="caption" id="h1c" style="top:900px;font-size:52px;color:#e7ecf6">Больше не нужно.</div>
+    <div class="hook-brand" id="h1d">
+      <img src="../assets/icon.png" alt="" />
+      <span>Nova Launcher</span>
+    </div>
+  </section>
+
+  <!-- 2. Главная -->
+  <section class="scene" id="s-home">
+    <div class="headline">
+      <span class="line mid" id="h2a">Один клик —</span>
+      <span class="line mid accent" id="h2b">и ты в игре</span>
+    </div>
+    <div class="shot-glow" id="g2"></div>
+    <div class="shot-wrap" id="c2">
+      <div class="shot-card"><img id="img2" src="../.shorts/shots/home.png" /></div>
+    </div>
+    <div class="caption" id="cap2">Профиль, версия и Java уже настроены</div>
+  </section>
+
+  <!-- 3. Каталог модов -->
+  <section class="scene" id="s-mods">
+    <div class="headline">
+      <span class="line mid" id="h3a">Каталог модов</span>
+      <span class="line sm accent" id="h3b">Modrinth внутри</span>
+    </div>
+    <div class="shot-glow" id="g3"></div>
+    <div class="shot-wrap" id="c3">
+      <div class="shot-card"><img id="img3" src="../.shorts/shots/mods.png" /></div>
+    </div>
+    <div class="tap" id="tap3" style="left:0;top:0;opacity:0"></div>
+    <div class="caption" id="cap3">Под твою версию и загрузчик — без сайтов и папок</div>
+  </section>
+
+  <!-- 4. Установлено -->
+  <section class="scene" id="s-installed">
+    <div class="headline">
+      <span class="line mid" id="h4a">Зависимости</span>
+      <span class="line mid green" id="h4b">сами</span>
+    </div>
+    <div class="shot-glow" id="g4"></div>
+    <div class="shot-wrap" id="c4">
+      <div class="shot-card"><img id="img4" src="../.shorts/shots/mods-installed.png" /></div>
+    </div>
+    <div class="caption" id="cap4">Sodium, Iris, Fabric API — всё нужное подтянется</div>
+  </section>
+
+  <!-- 5. Версии -->
+  <section class="scene" id="s-versions">
+    <div class="headline">
+      <span class="line mid" id="h5a">Fabric · Forge</span>
+      <span class="line mid accent" id="h5b">NeoForge</span>
+    </div>
+    <div class="shot-glow" id="g5"></div>
+    <div class="shot-wrap" id="c5">
+      <div class="shot-card"><img id="img5" src="../.shorts/shots/versions.png" /></div>
+    </div>
+    <div class="caption" id="cap5">Загрузчики из официальных метаданных — в один клик</div>
+  </section>
+
+  <!-- 6. Перенос -->
+  <section class="scene" id="s-move">
+    <div class="headline">
+      <span class="line mid" id="h6a">Мало места?</span>
+      <span class="line mid green" id="h6b">Переезжай</span>
+    </div>
+    <div class="shot-glow" id="g6"></div>
+    <div class="shot-wrap" id="c6">
+      <div class="shot-card"><img id="img6" src="../.shorts/shots/settings.png" /></div>
+    </div>
+    <div class="tap" id="tap6" style="left:0;top:0;opacity:0"></div>
+    <div class="caption" id="cap6">Вся игра на другой диск — одной кнопкой</div>
+  </section>
+
+  <!-- 7. Аутро -->
+  <section class="scene" id="s-outro">
+    <div class="outro">
+      <img class="outro-icon" id="oicon" src="../assets/icon.png" />
+      <div class="outro-name" id="oname">Nova Launcher</div>
+      <div class="outro-sub" id="osub">бесплатный лаунчер Minecraft</div>
+      <div class="pill" id="opill"><span class="dot"></span> github.com/dupers452/novalauncher</div>
+      <div class="outro-cta" id="octa">Скачать — по ссылке в описании</div>
+    </div>
+  </section>
+
+  <div class="vignette"></div>
+  <div class="grain"></div>
+
+  <div class="progress" id="progress"></div>
+  <div class="bottom-brand">NOVA LAUNCHER</div>
+</div>
+
+<script>
+const DURATION = 26.4;
+const FADE = 0.55;
+const clamp = (v, a = 0, b = 1) => Math.min(b, Math.max(a, v));
+const easeOut = (t) => 1 - Math.pow(1 - t, 3);
+const easeInOut = (t) => (t < 0.5 ? 4 * t * t * t : 1 - Math.pow(-2 * t + 2, 3) / 2);
+const seg = (t, a, b) => clamp((t - a) / (b - a));
+
+const SCENES = [
+  { id: 's-hook', start: 0.0, end: 3.2 },
+  { id: 's-home', start: 3.2, end: 7.8 },
+  { id: 's-mods', start: 7.8, end: 12.2 },
+  { id: 's-installed', start: 12.2, end: 15.8 },
+  { id: 's-versions', start: 15.8, end: 19.4 },
+  { id: 's-move', start: 19.4, end: 22.6 },
+  { id: 's-outro', start: 22.6, end: DURATION },
+];
+
+const $ = (id) => document.getElementById(id);
+
+// прогресс-бар по сценам
+const progress = $('progress');
+SCENES.forEach((s) => {
+  const d = document.createElement('div');
+  d.className = 'seg';
+  const i = document.createElement('i');
+  d.appendChild(i);
+  progress.appendChild(d);
+});
+
+function sceneVisible(s, t) {
+  const local = t - s.start;
+  const dur = s.end - s.start;
+  const inP = clamp(local / FADE);
+  const outP = clamp((s.end - t) / FADE);
+  return { local, dur, opacity: Math.min(inP, outP) };
+}
+
+function lineIn(el, p, dy = 46) {
+  const e = easeOut(clamp(p));
+  el.style.opacity = String(e);
+  el.style.transform = `translateY(${(1 - e) * dy}px)`;
+}
+
+function cardIn(el, p, baseTilt = 0) {
+  const e = easeOut(clamp(p));
+  el.style.opacity = String(clamp(p * 1.6));
+  el.style.transform =
+    `translateX(-50%) translateY(${(1 - e) * 150}px) scale(${0.94 + e * 0.06}) ` +
+    `rotateX(${(1 - e) * 10}deg) rotateY(${baseTilt}deg)`;
+}
+
+function cam(el, t, s, opts = {}) {
+  const p = clamp((t - s.start) / (s.end - s.start));
+  const scale = (opts.from || 1) + ((opts.to || 1.06) - (opts.from || 1)) * easeInOut(p);
+  el.style.transform = `translate(-50%, -50%) scale(${scale.toFixed(4)})`;
+  el.style.transformOrigin = opts.origin || '50% 50%';
+}
+
+function tapOn(el, local, at, x, y) {
+  const p = clamp((local - at) / 1.1);
+  const visible = local >= at && local < at + 1.15;
+  el.style.opacity = visible ? String(1 - clamp((local - at - 0.75) / 0.4)) : '0';
+  el.style.left = x + '%';
+  el.style.top = y + '%';
+  const r = 1 + p * 1.8;
+  el.style.transform = `scale(${0.75 + p * 0.15})`;
+  const ring = el.querySelector('.tap-ring');
+  if (ring) {
+    ring.style.transform = `scale(${r})`;
+    ring.style.opacity = String(0.9 - p * 0.9);
+  }
+}
+
+// тап-кольца
+document.querySelectorAll('.tap').forEach((el) => {
+  const r = document.createElement('div');
+  r.className = 'tap-ring';
+  el.appendChild(r);
+});
+
+function render(t) {
+  const T = clamp(t, 0, DURATION - 0.001);
+
+  // фон
+  $('b1').style.transform = `translate(${Math.sin(T * 0.35) * 40}px, ${Math.cos(T * 0.28) * 30}px)`;
+  $('b2').style.transform = `translate(${Math.cos(T * 0.3) * 50}px, ${Math.sin(T * 0.24) * 40}px)`;
+  $('b3').style.transform = `translate(${Math.sin(T * 0.22 + 1) * 60}px, ${Math.cos(T * 0.2) * 40}px)`;
+
+  $('brand').style.opacity = String(clamp((T - 0.2) / 0.6) * 0.95);
+
+  // прогресс
+  const segs = progress.children;
+  SCENES.forEach((s, i) => {
+    const fill = clamp((T - s.start) / (s.end - s.start));
+    segs[i].firstChild.style.width = (fill * 100).toFixed(2) + '%';
+  });
+
+  // видимость
+  SCENES.forEach((s) => {
+    const v = sceneVisible(s, T);
+    $(s.id).style.opacity = String(v.opacity);
+    $(s.id).style.visibility = v.opacity > 0.001 ? 'visible' : 'hidden';
+  });
+
+  /* 1. хук */
+  {
+    const s = SCENES[0];
+    const l = T - s.start;
+    lineIn($('h1a'), (l - 0.25) / 0.5);
+    lineIn($('h1b'), (l - 0.42) / 0.5);
+    $('h1a').style.fontSize = '104px';
+    $('h1b').style.fontSize = '104px';
+    const sp = easeOut(clamp((l - 1.05) / 0.45));
+    $('strike').style.transform = `scaleX(${sp})`;
+    lineIn($('h1c'), (l - 1.45) / 0.5, 30);
+    const hb = $('h1d');
+    const hp = easeOut(clamp((l - 1.9) / 0.5));
+    hb.style.opacity = String(hp);
+    hb.style.transform = `translateY(${(1 - hp) * 26}px) scale(${0.92 + hp * 0.08})`;
+  }
+
+  /* 2. главная */
+  {
+    const s = SCENES[1];
+    const l = T - s.start;
+    lineIn($('h2a'), (l - 0.1) / 0.5);
+    lineIn($('h2b'), (l - 0.24) / 0.5);
+    cardIn($('c2'), (l - 0.3) / 0.7, -3);
+    cam($('img2'), T, s, { from: 1.01, to: 1.05 });
+    lineIn($('cap2'), (l - 0.75) / 0.5, 26);
+  }
+
+  /* 3. моды */
+  {
+    const s = SCENES[2];
+    const l = T - s.start;
+    lineIn($('h3a'), (l - 0.1) / 0.5);
+    lineIn($('h3b'), (l - 0.24) / 0.5);
+    cardIn($('c3'), (l - 0.3) / 0.7, 3);
+    cam($('img3'), T, s, { from: 1.04, to: 1.02, origin: '42% 40%' });
+    const tap = $('tap3');
+    // кнопка «Установить» первой карточки
+    tapOn(tap, l, 1.15, 52.3, 42.0);
+    lineIn($('cap3'), (l - 0.8) / 0.5, 26);
+  }
+
+  /* 4. установлено */
+  {
+    const s = SCENES[3];
+    const l = T - s.start;
+    lineIn($('h4a'), (l - 0.1) / 0.5);
+    lineIn($('h4b'), (l - 0.24) / 0.5);
+    cardIn($('c4'), (l - 0.28) / 0.7, -2);
+    cam($('img4'), T, s, { from: 1.02, to: 1.05, origin: '50% 35%' });
+    lineIn($('cap4'), (l - 0.7) / 0.5, 26);
+  }
+
+  /* 5. версии */
+  {
+    const s = SCENES[4];
+    const l = T - s.start;
+    lineIn($('h5a'), (l - 0.1) / 0.5);
+    lineIn($('h5b'), (l - 0.24) / 0.5);
+    cardIn($('c5'), (l - 0.3) / 0.7, 2);
+    cam($('img5'), T, s, { from: 1.03, to: 1.0, origin: '50% 30%' });
+    lineIn($('cap5'), (l - 0.75) / 0.5, 26);
+  }
+
+  /* 6. перенос */
+  {
+    const s = SCENES[5];
+    const l = T - s.start;
+    lineIn($('h6a'), (l - 0.1) / 0.5);
+    lineIn($('h6b'), (l - 0.24) / 0.5);
+    cardIn($('c6'), (l - 0.28) / 0.7, -3);
+    cam($('img6'), T, s, { from: 1.02, to: 1.05, origin: '38% 35%' });
+    // кнопка «Перенести на другой диск…»
+    tapOn($('tap6'), l, 1.0, 25.4, 38.5);
+    lineIn($('cap6'), (l - 0.7) / 0.5, 26);
+  }
+
+  /* 7. аутро */
+  {
+    const s = SCENES[6];
+    const l = T - s.start;
+    const p = easeOut(clamp((l - 0.05) / 0.6));
+    $('oicon').style.transform = `scale(${0.8 + p * 0.2})`;
+    $('oicon').style.opacity = String(p);
+    lineIn($('oname'), (l - 0.35) / 0.5, 40);
+    lineIn($('osub'), (l - 0.5) / 0.5, 30);
+    lineIn($('opill'), (l - 0.72) / 0.5, 30);
+    lineIn($('octa'), (l - 0.95) / 0.5, 30);
+  }
+}
+
+window.render = render;
+
+// ждём загрузки картинок
+Promise.all(
+  Array.from(document.images).map(
+    (img) => img.decode().catch(() => new Promise((r) => { img.onload = r; img.onerror = r; }))
+  )
+).then(() => {
+  render(0);
+  window.__ready = true;
+  document.title = 'READY';
+});
+</script>
+</body>
+</html>

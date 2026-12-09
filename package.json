@@ -17,6 +17,9 @@
     "e2e:neoforge": "electron tools/e2e-neoforge.js",
     "e2e:mods": "electron tools/e2e-mods.js",
     "e2e:move": "electron tools/e2e-move.js",
+    "shorts:shots": "electron tools/shorts-shots.js",
+    "shorts:render": "electron tools/shorts-render.js",
+    "shorts:audio": "node tools/shorts-audio.js",
     "dist": "electron-packager . \"Nova Launcher\" --platform=win32 --arch=x64 --out=dist --overwrite --icon=assets/icon.ico --app-version=1.0.0",
     "installer": "electron-builder --win nsis"
   },

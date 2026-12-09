@@ -46,6 +46,23 @@ npm run installer
 
 Портативная версия без установки собирается командой `npm run dist` в `dist\Nova Launcher-win32-x64`.
 
+## Рекламный ролик (Shorts)
+
+Готовый вертикальный ролик: `shorts\NovaLauncher-short.mp4` — 1080×1920, 26,4 секунды, 30 fps, со звуком. Подходит для YouTube Shorts, TikTok и Reels. Подпись с хештегами лежит в `shorts\caption.txt`.
+
+Сценарий: «Ставить моды вручную?» → главный экран → каталог Modrinth с установкой → автозависимости → Fabric/Forge/NeoForge → перенос игры на другой диск → призыв скачать.
+
+Пересобрать ролик (нужен `ffmpeg` в PATH):
+
+```powershell
+npm run shorts:shots    # снимает экраны лаунчера в .shorts\shots
+npm run shorts:render   # рендерит кадры в .shorts\frames
+npm run shorts:audio    # синтезирует фоновую музыку
+ffmpeg -framerate 30 -i .shorts/frames/f_%05d.jpg -i .shorts/soundtrack.wav -c:v libx264 -preset slow -crf 18 -pix_fmt yuv420p -c:a aac -b:a 192k -shortest -movflags +faststart shorts\NovaLauncher-short.mp4
+```
+
+Для охватов в Shorts/TikTok лучше заменить встроенную музыку на трендовый звук из библиотеки площадки — видео можно загрузить без звука, платформа сама предложит аудио.
+
 ## Где лежат данные
 
 | Что | Путь |
