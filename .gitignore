@@ -1,0 +1,12 @@
+node_modules/
+dist/
+installer/
+release/
+out/
+*.log
+.smoke*.png
+.test-mc/
+.test-mods/
+.test-move-*/
+.DS_Store
+Thumbs.db

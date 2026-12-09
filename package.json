@@ -1,0 +1,72 @@
+{
+  "name": "novalauncher",
+  "productName": "Nova Launcher",
+  "version": "1.0.0",
+  "description": "Nova Launcher — лёгкий лаунчер Minecraft с загрузкой версий, Fabric/Forge/NeoForge, профилями и скинами",
+  "main": "src/main/main.js",
+  "author": "Nova",
+  "license": "MIT",
+  "scripts": {
+    "start": "electron .",
+    "dev": "electron . --dev",
+    "smoke": "electron . --smoke",
+    "icon": "node tools/make-ico.js",
+    "e2e": "electron tools/e2e.js",
+    "e2e:forge": "electron tools/e2e-forge.js",
+    "e2e:fabric": "electron tools/e2e-fabric.js",
+    "e2e:neoforge": "electron tools/e2e-neoforge.js",
+    "e2e:mods": "electron tools/e2e-mods.js",
+    "e2e:move": "electron tools/e2e-move.js",
+    "dist": "electron-packager . \"Nova Launcher\" --platform=win32 --arch=x64 --out=dist --overwrite --icon=assets/icon.ico --app-version=1.0.0",
+    "installer": "electron-builder --win nsis"
+  },
+  "build": {
+    "appId": "com.novalauncher.app",
+    "productName": "Nova Launcher",
+    "copyright": "Copyright © 2026 Nova",
+    "asar": true,
+    "directories": {
+      "output": "installer",
+      "buildResources": "assets"
+    },
+    "files": [
+      "src/**/*",
+      "assets/icon.png",
+      "assets/icon.ico",
+      "package.json"
+    ],
+    "win": {
+      "target": [
+        {
+          "target": "nsis",
+          "arch": ["x64"]
+        }
+      ],
+      "icon": "assets/icon.ico",
+      "artifactName": "NovaLauncher-Setup-${version}.${ext}"
+    },
+    "nsis": {
+      "oneClick": false,
+      "perMachine": false,
+      "allowToChangeInstallationDirectory": true,
+      "createDesktopShortcut": true,
+      "createStartMenuShortcut": true,
+      "shortcutName": "Nova Launcher",
+      "installerIcon": "assets/icon.ico",
+      "uninstallerIcon": "assets/icon.ico",
+      "uninstallDisplayName": "Nova Launcher",
+      "deleteAppDataOnUninstall": false
+    }
+  },
+  "engines": {
+    "node": ">=18"
+  },
+  "dependencies": {
+    "adm-zip": "^0.5.16"
+  },
+  "devDependencies": {
+    "@electron/packager": "^20.3.1",
+    "electron": "^33.2.1",
+    "electron-builder": "^26.18.0"
+  }
+}

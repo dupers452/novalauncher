@@ -1,0 +1,376 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+  <meta charset="utf-8" />
+  <meta
+    http-equiv="Content-Security-Policy"
+    content="default-src 'self'; img-src 'self' data: https:; style-src 'self' 'unsafe-inline'; script-src 'self'; connect-src 'self'"
+  />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>Nova Launcher</title>
+  <link rel="stylesheet" href="styles.css" />
+</head>
+<body>
+  <div class="app">
+    <!-- ─────────── Заголовок окна ─────────── -->
+    <header class="titlebar">
+      <div class="tb-brand">
+        <img class="tb-logo" src="../../assets/icon.png" alt="" />
+        <span class="tb-title">Nova <b>Launcher</b></span>
+        <span class="tb-version" id="tb-version"></span>
+      </div>
+      <div class="tb-drag"></div>
+      <div class="tb-controls">
+        <button class="tb-btn" id="tb-min" title="Свернуть">
+          <svg viewBox="0 0 24 24"><path d="M6 12h12" /></svg>
+        </button>
+        <button class="tb-btn" id="tb-max" title="Развернуть">
+          <svg viewBox="0 0 24 24"><rect x="6" y="6" width="12" height="12" rx="1.5" /></svg>
+        </button>
+        <button class="tb-btn danger" id="tb-close" title="Закрыть">
+          <svg viewBox="0 0 24 24"><path d="M7 7l10 10M17 7L7 17" /></svg>
+        </button>
+      </div>
+    </header>
+
+    <div class="layout">
+      <!-- ─────────── Боковое меню ─────────── -->
+      <aside class="sidebar">
+        <nav class="nav">
+          <button class="nav-item active" data-page="home">
+            <svg viewBox="0 0 24 24"><path d="M4 11.5 12 4l8 7.5" /><path d="M6.5 10v9h11v-9" /></svg>
+            <span>Главная</span>
+          </button>
+          <button class="nav-item" data-page="versions">
+            <svg viewBox="0 0 24 24"><path d="M12 3 20 7.5v9L12 21 4 16.5v-9Z" /><path d="M4 7.5 12 12l8-4.5M12 12v9" /></svg>
+            <span>Версии</span>
+          </button>
+          <button class="nav-item" data-page="mods">
+            <svg viewBox="0 0 24 24"><rect x="3.5" y="3.5" width="17" height="17" rx="4" /><path d="M12 8v8M8 12h8" /></svg>
+            <span>Моды</span>
+          </button>
+          <button class="nav-item" data-page="skins">
+            <svg viewBox="0 0 24 24"><circle cx="12" cy="8" r="3.6" /><path d="M5 20c.8-3.8 3.6-5.6 7-5.6s6.2 1.8 7 5.6" /></svg>
+            <span>Скины</span>
+          </button>
+          <button class="nav-item" data-page="settings">
+            <svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="3" /><path d="M12 2.8v2.4M12 18.8v2.4M4.5 12H2.1M21.9 12h-2.4M6.7 6.7 5 5M19 19l-1.7-1.7M17.3 6.7 19 5M5 19l1.7-1.7" /></svg>
+            <span>Настройки</span>
+          </button>
+        </nav>
+
+        <div class="sidebar-foot">
+          <div class="sys-card" id="sys-card">
+            <div class="sys-row"><span class="dot" id="java-dot"></span><span id="java-label">Поиск Java…</span></div>
+            <div class="sys-row dim"><span id="game-dir-label">.minecraft</span></div>
+          </div>
+          <button class="nav-item ghost" id="btn-console-toggle">
+            <svg viewBox="0 0 24 24"><path d="M4 6h16v12H4z" /><path d="m7 10 3 2-3 2M12 14h5" /></svg>
+            <span>Консоль</span>
+          </button>
+        </div>
+      </aside>
+
+      <!-- ─────────── Контент ─────────── -->
+      <main class="main">
+        <div class="pages" id="pages">
+          <!-- Главная -->
+          <section class="page active" data-page="home">
+            <div class="home-grid">
+              <article class="card hero">
+                <div class="hero-body">
+                  <div class="skin-stage">
+                    <canvas id="hero-skin" width="200" height="360"></canvas>
+                  </div>
+                  <div class="hero-info">
+                    <div class="eyebrow">Активный профиль</div>
+                    <h1 id="hero-name">Основной</h1>
+                    <div class="chips" id="hero-chips"></div>
+
+                    <div class="nick-line">
+                      <label for="hero-nick">Ник</label>
+                      <input id="hero-nick" maxlength="16" spellcheck="false" autocomplete="off" />
+                      <button class="btn ghost sm" id="hero-nick-save">ОК</button>
+                    </div>
+
+                    <div class="stat-row" id="hero-stats"></div>
+                  </div>
+                </div>
+
+                <div class="hero-actions">
+                  <button class="btn-play" id="btn-play">
+                    <svg viewBox="0 0 24 24"><path d="M8 5.2v13.6L19 12Z" /></svg>
+                    <span id="btn-play-label">Играть</span>
+                  </button>
+                  <button class="btn ghost big" id="btn-edit-profile">Профиль</button>
+                </div>
+                <div class="launch-status" id="launch-status">Готов к запуску</div>
+              </article>
+
+              <div class="side-col">
+                <article class="card">
+                  <div class="card-head">
+                    <h3>Профили</h3>
+                    <button class="btn ghost sm" id="btn-add-profile">+ Новый</button>
+                  </div>
+                  <div class="profile-list" id="profile-list"></div>
+                </article>
+
+                <article class="card">
+                  <div class="card-head"><h3>Установленные версии</h3></div>
+                  <div class="mini-list" id="home-installed"></div>
+                  <button class="btn soft block" id="btn-goto-versions">Скачать версию</button>
+                </article>
+              </div>
+            </div>
+          </section>
+
+          <!-- Версии -->
+          <section class="page" data-page="versions">
+            <div class="page-head">
+              <div>
+                <h2>Версии Minecraft</h2>
+                <p class="muted">Загрузка версий, сборок Fabric, Forge и NeoForge</p>
+              </div>
+            </div>
+
+            <div class="toolbar">
+              <div class="search">
+                <svg viewBox="0 0 24 24"><circle cx="11" cy="11" r="6.5" /><path d="m16 16 4 4" /></svg>
+                <input id="version-search" placeholder="Поиск версии…" autocomplete="off" />
+              </div>
+              <div class="seg" id="version-filter">
+                <button class="seg-item active" data-filter="release">Релизы</button>
+                <button class="seg-item" data-filter="snapshot">Снапшоты</button>
+                <button class="seg-item" data-filter="installed">Установленные</button>
+                <button class="seg-item" data-filter="all">Все</button>
+              </div>
+              <div class="loader-pick">
+                <label for="loader-type">Загрузчик</label>
+                <select id="loader-type">
+                  <option value="vanilla">Vanilla</option>
+                  <option value="fabric">Fabric</option>
+                  <option value="forge">Forge</option>
+                  <option value="neoforge">NeoForge</option>
+                </select>
+              </div>
+            </div>
+
+            <div class="version-list" id="version-list"></div>
+          </section>
+
+          <!-- Моды -->
+          <section class="page" data-page="mods">
+            <div class="page-head">
+              <div>
+                <h2>Моды</h2>
+                <p class="muted">Поиск и установка модов с Modrinth под вашу версию и загрузчик</p>
+              </div>
+              <button class="btn ghost sm" data-open="mods">Папка модов</button>
+            </div>
+
+            <div class="toolbar">
+              <div class="search">
+                <svg viewBox="0 0 24 24"><circle cx="11" cy="11" r="6.5" /><path d="m16 16 4 4" /></svg>
+                <input id="mod-search" placeholder="Поиск модов: Sodium, JEI, Create…" autocomplete="off" spellcheck="false" />
+              </div>
+              <div class="loader-pick">
+                <label for="mod-mc">Версия</label>
+                <select id="mod-mc"></select>
+              </div>
+              <div class="loader-pick">
+                <label for="mod-loader">Загрузчик</label>
+                <select id="mod-loader">
+                  <option value="fabric">Fabric</option>
+                  <option value="forge">Forge</option>
+                  <option value="neoforge">NeoForge</option>
+                  <option value="quilt">Quilt</option>
+                  <option value="">Любой</option>
+                </select>
+              </div>
+            </div>
+
+            <article class="card mods-installed-card">
+              <div class="card-head">
+                <h3>Установленные моды <span class="badge subtle" id="mods-installed-count">—</span></h3>
+                <button class="btn ghost sm" id="mods-refresh-installed">Обновить</button>
+              </div>
+              <div class="mod-chips" id="mods-installed"></div>
+            </article>
+
+            <div class="mods-status" id="mods-status"></div>
+            <div class="mods-grid" id="mods-list"></div>
+            <button class="btn ghost block is-hidden" id="mods-more">Показать ещё</button>
+          </section>
+
+          <!-- Скины -->
+          <section class="page" data-page="skins">
+            <div class="page-head">
+              <div>
+                <h2>Скины</h2>
+                <p class="muted">Внешний вид игрока в лаунчере и профилях</p>
+              </div>
+            </div>
+
+            <div class="skins-grid">
+              <article class="card skin-card">
+                <canvas id="skin-preview" width="220" height="400"></canvas>
+                <div class="chips" id="skin-source"></div>
+              </article>
+
+              <article class="card">
+                <div class="card-head"><h3>Скин игрока</h3></div>
+                <p class="muted small">
+                  Скин берётся из официального сервиса Mojang по нику или загружается из PNG-файла.
+                  В лаунчере он отображается всегда; для отображения внутри игры нужен мод
+                  CustomSkinLoader (копия скина уже кладётся в папку <code>skins</code> игры).
+                </p>
+
+                <label class="lbl">Ник для загрузки скина</label>
+                <div class="inline">
+                  <input id="skin-nick" maxlength="16" spellcheck="false" placeholder="Steve" />
+                  <button class="btn primary" id="skin-nick-apply">Применить</button>
+                </div>
+
+                <div class="divider"><span>или</span></div>
+
+                <button class="btn soft block" id="skin-upload">Загрузить PNG 64×64</button>
+                <button class="btn ghost block" id="skin-reset">Сбросить на ник профиля</button>
+
+                <div class="hint-row" id="skin-hint"></div>
+              </article>
+            </div>
+          </section>
+
+          <!-- Настройки -->
+          <section class="page" data-page="settings">
+            <div class="page-head">
+              <div>
+                <h2>Настройки</h2>
+                <p class="muted">Память, Java, папка игры и параметры запуска</p>
+              </div>
+            </div>
+
+            <div class="settings-grid">
+              <article class="card">
+                <div class="card-head"><h3>Игра</h3></div>
+
+                <label class="lbl">Папка Minecraft</label>
+                <div class="inline">
+                  <input id="set-game-dir" spellcheck="false" />
+                  <button class="btn ghost" id="btn-browse-game">Обзор</button>
+                </div>
+                <div class="mini-row">
+                  <button class="btn soft sm" id="btn-move-game">
+                    <svg viewBox="0 0 24 24" width="14" height="14"><path d="M4 7h9l2 2h5v9H4z" /><path d="M12 12v4M10 14l2 2 2-2" /></svg>
+                    Перенести на другой диск…
+                  </button>
+                  <span class="muted small" id="move-game-hint">Версии, библиотеки, моды и миры переедут вместе</span>
+                </div>
+
+                <label class="lbl">Выделенная память <span class="muted" id="mem-value">4096 МБ</span></label>
+                <input type="range" id="set-memory" min="1024" max="16384" step="512" />
+
+                <div class="inline two">
+                  <div>
+                    <label class="lbl">Ширина окна</label>
+                    <input type="number" id="set-width" min="320" max="3840" />
+                  </div>
+                  <div>
+                    <label class="lbl">Высота окна</label>
+                    <input type="number" id="set-height" min="240" max="2160" />
+                  </div>
+                </div>
+
+                <label class="check"><input type="checkbox" id="set-fullscreen" /> Полноэкранный режим</label>
+                <label class="check"><input type="checkbox" id="set-closeonlaunch" /> Скрывать лаунчер при запуске игры</label>
+              </article>
+
+              <article class="card">
+                <div class="card-head"><h3>Java</h3><span class="badge subtle" id="java-count">—</span></div>
+
+                <label class="lbl">Исполняемый файл Java</label>
+                <select id="set-java"></select>
+                <div class="mini-row">
+                  <button class="btn ghost sm" id="btn-rescan-java">Найти ещё</button>
+                  <button class="btn ghost sm" id="btn-browse-java">Указать вручную</button>
+                </div>
+
+                <div class="divider"><span>скачать</span></div>
+                <div class="inline">
+                  <select id="java-download-version">
+                    <option value="21">Java 21 (1.20.5+)</option>
+                    <option value="17">Java 17 (1.18–1.20.4)</option>
+                    <option value="8">Java 8 (до 1.17)</option>
+                  </select>
+                  <button class="btn soft" id="btn-download-java">Скачать</button>
+                </div>
+                <label class="check"><input type="checkbox" id="set-autojava" /> Автоматически скачивать нужную Java</label>
+              </article>
+
+              <article class="card wide">
+                <div class="card-head"><h3>Дополнительные аргументы JVM</h3></div>
+                <textarea id="set-jvm" rows="3" spellcheck="false"></textarea>
+                <p class="hint">
+                  Флаги применяются ко всем профилям. Не добавляйте <code>-Xmx</code> — память задаётся выше.
+                </p>
+              </article>
+
+              <article class="card wide">
+                <div class="card-head"><h3>Служебные папки</h3></div>
+                <div class="mini-row">
+                  <button class="btn ghost sm" data-open="gameDir">Папка игры</button>
+                  <button class="btn ghost sm" data-open="versions">Версии</button>
+                  <button class="btn ghost sm" data-open="mods">Моды</button>
+                  <button class="btn ghost sm" data-open="logs">Логи</button>
+                  <button class="btn ghost sm" data-open="data">Данные лаунчера</button>
+                </div>
+                <div class="save-row">
+                  <span class="muted small" id="settings-note">Изменения применяются к новым запускам</span>
+                  <button class="btn primary" id="btn-save-settings">Сохранить настройки</button>
+                </div>
+              </article>
+            </div>
+          </section>
+        </div>
+
+        <!-- ─────────── Консоль ─────────── -->
+        <section class="console" id="console">
+          <div class="console-head">
+            <div class="tabs" id="console-tabs">
+              <button class="tab active" data-ch="game">Игра</button>
+              <button class="tab" data-ch="launcher">Лаунчер</button>
+              <button class="tab" data-ch="installer">Установка</button>
+            </div>
+            <div class="console-tools">
+              <span class="console-stat" id="console-stat"></span>
+              <button class="icon-btn" id="console-clear" title="Очистить">
+                <svg viewBox="0 0 24 24"><path d="M5 7h14M9 7V5h6v2M7 7l1 13h8l1-13" /></svg>
+              </button>
+              <button class="icon-btn" id="console-fold" title="Свернуть">
+                <svg viewBox="0 0 24 24"><path d="m7 14 5-5 5 5" /></svg>
+              </button>
+            </div>
+          </div>
+          <div class="console-body" id="console-body"></div>
+        </section>
+      </main>
+    </div>
+
+    <!-- Плавающий прогресс -->
+    <div class="taskbar hidden" id="taskbar">
+      <div class="taskbar-top">
+        <span id="taskbar-label">Загрузка…</span>
+        <span class="taskbar-pct" id="taskbar-pct">0%</span>
+      </div>
+      <div class="progress"><div class="progress-fill" id="taskbar-fill"></div></div>
+      <div class="taskbar-detail" id="taskbar-detail"></div>
+    </div>
+
+    <div class="toasts" id="toasts"></div>
+    <div class="modal-root" id="modal-root"></div>
+  </div>
+
+  <script src="app.js"></script>
+</body>
+</html>
