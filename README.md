@@ -48,17 +48,29 @@ npm run installer
 
 ## Рекламный ролик (Shorts)
 
-Готовый вертикальный ролик: `shorts\NovaLauncher-short.mp4` — 1080×1920, 26,4 секунды, 30 fps, со звуком. Подходит для YouTube Shorts, TikTok и Reels. Подпись с хештегами лежит в `shorts\caption.txt`.
+Готовые вертикальные ролики:
 
-Сценарий: «Ставить моды вручную?» → главный экран → каталог Modrinth с установкой → автозависимости → Fabric/Forge/NeoForge → перенос игры на другой диск → призыв скачать.
+- `shorts\NovaLauncher-short.mp4` — 1080×1920, 26,4 секунды, 30 fps, со звуком; подпись в `shorts\caption.txt`.
+- `shorts\NovaLauncher-short-2.mp4` — 1080×1920, 16,2 секунды, 30 fps, со звуком; быстрый формат «4 причины» и подпись в `shorts\caption2.txt`.
+
+Оба подходят для YouTube Shorts, TikTok и Reels.
+
+Сценарий первого: «Ставить моды вручную?» → главный экран → каталог Modrinth с установкой → автозависимости → Fabric/Forge/NeoForge → перенос игры на другой диск → призыв скачать.
+
+Сценарий второго: «4 причины попробовать» → запуск в один клик → моды и зависимости → версии и загрузчики → переезд на другой диск → аутро с ссылкой.
 
 Пересобрать ролик (нужен `ffmpeg` в PATH):
 
 ```powershell
-npm run shorts:shots    # снимает экраны лаунчера в .shorts\shots
-npm run shorts:render   # рендерит кадры в .shorts\frames
-npm run shorts:audio    # синтезирует фоновую музыку
+npm run shorts:shots      # снимает экраны лаунчера в .shorts\shots
+npm run shorts:render     # рендерит кадры в .shorts\frames
+npm run shorts:audio      # синтезирует фоновую музыку
 ffmpeg -framerate 30 -i .shorts/frames/f_%05d.jpg -i .shorts/soundtrack.wav -c:v libx264 -preset slow -crf 18 -pix_fmt yuv420p -c:a aac -b:a 192k -shortest -movflags +faststart shorts\NovaLauncher-short.mp4
+
+npm run shorts2:preview   # быстрый предпросмотр ключевых кадров второго ролика
+npm run shorts2:render    # кадры второго ролика в .shorts2\frames
+node tools/shorts-audio.js 16.2 120 .shorts2/soundtrack.wav
+ffmpeg -framerate 30 -i .shorts2/frames/f_%05d.jpg -i .shorts2/soundtrack.wav -c:v libx264 -preset slow -crf 20 -pix_fmt yuv420p -c:a aac -b:a 160k -shortest -movflags +faststart shorts\NovaLauncher-short-2.mp4
 ```
 
 Для охватов в Shorts/TikTok лучше заменить встроенную музыку на трендовый звук из библиотеки площадки — видео можно загрузить без звука, платформа сама предложит аудио.

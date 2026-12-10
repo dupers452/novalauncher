@@ -20,6 +20,9 @@
     "shorts:shots": "electron tools/shorts-shots.js",
     "shorts:render": "electron tools/shorts-render.js",
     "shorts:audio": "node tools/shorts-audio.js",
+    "shorts2:shots": "electron tools/shorts-shots.js",
+    "shorts2:render": "electron tools/shorts2-render.js",
+    "shorts2:preview": "electron tools/shorts2-render.js --preview",
     "dist": "electron-packager . \"Nova Launcher\" --platform=win32 --arch=x64 --out=dist --overwrite --icon=assets/icon.ico --app-version=1.0.0",
     "installer": "electron-builder --win nsis"
   },
